@@ -1,0 +1,18 @@
+{
+  "natural_quality": 0.6217628373822445,
+  "natural_ci": [
+    0.6186096110016965,
+    0.6248458680248534
+  ],
+  "forced_quality": 0.6389510390271861,
+  "forced_ci": [
+    0.6358475998803265,
+    0.642038365050136
+  ],
+  "quality_difference_d": 0.03828690629226685,
+  "bayes_factor": 10000000000.0,
+  "p_value": 1.9081927584785002e-14,
+  "overthinking_detected": false,
+  "quality_cost": -0.017188201644941614,
+  "response_time_increase": 0.45941864432689794
+}

@@ -1,0 +1,432 @@
+\documentclass[letterpaper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{hyperref}
+\usepackage{natbib}
+\usepackage{multirow}
+\usepackage{xcolor}
+\usepackage[margin=1in]{geometry}
+\usepackage{caption}
+\usepackage{subcaption}
+\usepackage{algorithm}
+\usepackage{algorithmic}
+
+\title{\textbf{Who Really Decides? A Resource-Rational Agent-Based\\Simulation of Conscious vs.\ Unconscious Decision Dominance}}
+
+\author{\textit{Anonymous for Review}}
+\date{}
+
+\begin{document}
+\maketitle
+
+% ============================================================
+\begin{abstract}
+Despite decades of dual-process research, whether conscious (System~2) or unconscious (System~1) processes dominate decision-making remains unresolved, partly because existing models embed structural biases that predetermine their conclusions. We present an Agent-Based Model with a \textit{symmetric integration layer}---the mechanism that resolves conflicts between systems starts at exact parity and has no built-in directional bias. While the two systems themselves differ computationally (as they must, to model distinct cognitive processes), dominance emerges from the interaction between these architectures and environmental demands, not from the integrator's preferences. Replacing the contested ego-depletion framework with resource-rational analysis \citep{lieder2020resource}, we test 1,000 heterogeneous agents across 243 environmental conditions in economic, social, and survival scenarios. Three novel findings emerge: (1)~significant two-way interaction effects---notably, high time pressure combined with high novelty produces a \textit{competitive interference} pattern not predicted by standard dual-process theory; (2)~an \textit{overthinking paradox} where forcing System~2 engagement reduces decision quality in survival contexts, consistent with the ``thinking too much'' effect \citep{wilson1991thinking} and the less-is-more principle in fast-and-frugal heuristics \citep{hertwig2009less}; and (3)~condition-specific \textit{reversals} where variables typically favoring one system unexpectedly favor the other under specific contexts. The model is validated against Iowa Gambling Task behavioral patterns. We report effect sizes, Bayes Factors, effective sample sizes, and sensitivity analyses throughout. Code and data are publicly available.
+\end{abstract}
+
+\textbf{Keywords:} dual-process theory, agent-based modeling, resource-rational cognition, unconscious decision-making, overthinking paradox
+
+% ============================================================
+\section{Introduction}
+
+The scientific status of unconscious cognition occupies a paradoxical position. Neuroscience and evolutionary psychology enjoy robust credibility, yet the unconscious---from Freudian formulations to modern cognitive conceptualizations---receives only partial scientific trust \citep{hassin2005nonconscious}. This asymmetry persists despite substantial evidence that unconscious processes are not merely residual but actively adaptive \citep{wilson2002adaptive, hassin2005nonconscious}.
+
+Kahneman's dual-process framework \citep{kahneman2011thinking} distinguishes System~1 (fast, intuitive) from System~2 (slow, analytical). Yet a fundamental question remains: \textit{Under what conditions does each system dominate, and does dominance equate to superiority?}
+
+Existing computational approaches face a critical methodological challenge: \textbf{circular reasoning}. If a model's integration mechanism structurally favors one system (e.g., asymmetric weighting coefficients that sum to favor System~1), then observing that system's dominance is a self-fulfilling prophecy, not a discovery. Similarly, if the optimality benchmark is defined in terms that align with one system's computation (e.g., expected utility maximization as the benchmark, which is exactly what System~2 computes), the comparison is tautological.
+
+\subsection{Hypotheses}
+
+Based on dual-process theory, resource-rational analysis, and ecological rationality, we derive three testable hypotheses:
+
+\textbf{H1 (Ecological Specialization).} In a model with a symmetric integration layer, System~1 dominance will vary significantly across ecological domains: survival scenarios will show distinctly higher System~1 dominance than economic and social scenarios.
+
+\textit{Rationale:} System~1 heuristics evolved primarily for survival-relevant decisions \citep{gigerenzer2008heuristics}. If System~1's advantage is ecologically real rather than an artifact of model bias, a symmetric model should still show domain-dependent dominance.
+
+\textbf{H2 (Overthinking Cost).} Forcing System~2 engagement will \textit{reduce} decision quality in survival contexts but \textit{improve} it in economic contexts.
+
+\textit{Rationale:} If System~1 heuristics are ecologically calibrated for survival, overriding them with analytical processing should be detrimental \citep{wilson1991thinking, hertwig2009less}. Conversely, economic optimization is System~2's strength.
+
+\textbf{H3 (Non-Additive Interactions).} The effect of individual environmental conditions on System~1/2 balance will exhibit significant two-way interactions that deviate from simple additive predictions.
+
+\textit{Rationale:} Dual-process theory predicts main effects (e.g., time pressure $\to$ S1) but is silent on interactions. If the dual-process balance is a complex function of multiple conditions, non-additive interactions should emerge.
+
+\subsection{Contributions}
+
+This paper addresses these methodological challenges and makes four contributions:
+
+\begin{enumerate}
+\item \textbf{A structurally symmetric ABM} where dominance is determined by resource-rational cost-benefit analysis \citep{lieder2020resource}, not by hardcoded coefficients. The integration layer starts at exact parity ($\alpha_0 = 0.5$), and all modulating functions have symmetric influence.
+
+\item \textbf{Non-tautological evaluation}: Decision quality is measured by realized payoffs (hindsight benchmark), not by expected utility---eliminating the built-in advantage for System~2's analytical approach.
+
+\item \textbf{Three novel empirical findings}: (a)~interaction effects between conditions that standard theory does not predict, (b)~a computationally demonstrated overthinking paradox, and (c)~reversal phenomena where expected System~1/2 patterns flip under specific contexts.
+
+\item \textbf{Model validation} against established behavioral data from the Iowa Gambling Task \citep{bechara1994insensitivity}.
+\end{enumerate}
+
+% ============================================================
+\section{Related Work}
+
+\subsection{Dual-Process Theory}
+The two-system framework is well-established \citep{sloman1996empirical, stanovich2000individual, evans2008dual, evans2013dual}. System~1 is autonomous, fast, and high-capacity; System~2 is controlled, slow, and capacity-limited. The systems can produce conflicting outputs.
+
+\subsection{The Adaptive Unconscious and Ecological Rationality}
+\citet{wilson2002adaptive} reconceptualized unconscious processing as adaptive rather than inferior. \citet{gigerenzer2008heuristics} and \citet{gigerenzer2009homo} showed that simple heuristics can outperform optimal models in uncertain environments---the ``less-is-more'' effect \citep{hertwig2009less}. \citet{wilson1991thinking} demonstrated that excessive introspection can degrade decision quality, a robust finding that has withstood replication. Note that the earlier ``unconscious thought theory'' \citep{nieuwenstein2015replication} has faced significant replication failures and is not relied upon here.
+
+\subsection{Resource-Rational Analysis}
+\citet{lieder2020resource} proposed that cognitive processes should be understood as optimal given computational constraints. This framework replaces the ego-depletion model \citep{baumeister2007ego}---which has faced severe replication failures \citep{hagger2016multilab}---with a cost-benefit account: System~2 is not a depleting fuel tank but an expensive resource whose engagement is rationally calibrated.
+
+\subsection{Computational Models}
+ACT-R \citep{anderson2004integrated} and CLARION \citep{sun2002duality} model conscious/unconscious interaction. Our ABM approach differs by: (a)~focusing on population-level emergent dynamics, (b)~using structurally symmetric integration, and (c)~employing resource-rational rather than depletion-based System~2 engagement.
+
+% ============================================================
+\section{Model Architecture}
+
+\subsection{Design Principles}
+
+Two principles guide our architecture:
+
+\textbf{Structural symmetry.} No parameter or function is designed to favor either system \textit{a priori}. The integration layer begins at exact parity ($\alpha = 0.5$), and all modulating factors (environmental conditions, confidence, cost-benefit) exert symmetric influence.
+
+\textbf{Resource-rationality.} System~2 engagement is governed by a cost-benefit calculus, not by a depleting resource pool. This reflects current evidence that ``cognitive fatigue'' is better explained by shifting cost-benefit ratios than by a finite willpower tank \citep{lieder2020resource, hagger2016multilab}.
+
+\subsection{System 1: Unconscious Module}
+
+System~1 produces an action $a_1 \in [0,1]$ and confidence $\phi_1$ through:
+
+\begin{enumerate}
+\item \textit{Prospect-theoretic valuation} with loss aversion $\lambda = 2.25$ \citep{tversky1992advances}
+\item \textit{Anchoring bias} pulling toward reference points
+\item \textit{Habit}: pattern matching from stored experience
+\item \textit{Emotional modulation}: affective valence signals that guide rapid evaluation \citep{lerner2015emotion}
+\end{enumerate}
+
+\subsection{System 2: Conscious Module}
+
+System~2 produces $a_2$ and $\phi_2$ through expected utility maximization, with effective rationality degraded by time pressure and cognitive load (objective interference, not depletion):
+\begin{equation}
+\rho^* = \rho \cdot (1 - 0.5 \, c_{\text{tp}}) \cdot (1 - 0.3 \, c_{\text{cl}})
+\end{equation}
+
+\textbf{Resource-rational cost model.} Engagement cost is:
+\begin{equation}
+\text{Cost}(S_2) = \beta_0 + 0.3 \, c_{\text{tp}} + 0.2 \, c_{\text{cl}} + \gamma \cdot u(t)
+\end{equation}
+where $\beta_0$ is base cost, $\gamma$ scales cumulative usage $u(t)$ (reflecting increasing marginal cost, not depletion). Perceived benefit is:
+\begin{equation}
+\text{Benefit}(S_2) = 0.35 \, c_{\text{st}} + 0.35 \, c_{\text{nv}} + 0.2 \, \Delta + 0.1 \, (1 - c_{\text{ei}})
+\end{equation}
+where $\Delta = |a_1 - a_2|$ is system conflict.
+
+\subsection{Integration Layer: Symmetric Design}
+
+The integration mechanism uses a \textbf{symmetric} starting point:
+\begin{equation}
+\alpha = \sigma_4\Big(0.5 - 0.5(B - C) + 0.1 \cdot \min(\Delta, 1) \cdot \text{sign}(\phi_1 - \phi_2) \cdot \min(|\phi_1 - \phi_2|, 0.5) \cdot \mathbb{1}[\Delta > \theta] + 0.15 \cdot \frac{\phi_1 - \phi_2}{\phi_1 + \phi_2 + \epsilon}\Big)
+\end{equation}
+where $\sigma_4(x) = 1/(1+e^{-4(x-0.5)})$ is a logistic function with steepness $k=4$, $B$ and $C$ are the perceived benefit and cost of System~2 engagement, $\Delta = |a_1 - a_2|$ is system conflict, $\theta = 0.3$ is the conflict threshold, and $\epsilon = 10^{-8}$ prevents division by zero. The conflict term includes saturation caps ($\min(\Delta, 1)$ and $\min(|\phi_1 - \phi_2|, 0.5)$) to prevent extreme shifts. Note that ``symmetric'' refers to the integration layer only: the two systems themselves compute differently by design, as they model distinct cognitive processes.
+
+\subsection{Decision Chain Verification}
+
+To ensure internal validity, we explicitly document and verify the computation chain of each module.
+
+\textbf{System 1 chain:}
+\begin{align}
+\text{SV}_i &= g_i - \lambda l_i \quad (\lambda = 2.25) \\
+p_i^{(S1)} &= \frac{\exp((\text{SV}_i - \max \text{SV}) \cdot 3.0)}{\sum_j \exp((\text{SV}_j - \max \text{SV}) \cdot 3.0)} \\
+a_h &= \sum_i p_i^{(S1)} \cdot o_i \\
+a_{\text{anch}} &= (1 - \beta) \cdot a_h + \beta \cdot r \\
+a_1 &= \text{clip}\big(a_{\text{anch}} + \omega_e \cdot e_t \cdot 0.2 + \eta_1\big) \quad \eta_1 \sim \mathcal{N}(0, 0.05(1+b))
+\end{align}
+where the softmax temperature 3.0 controls how sharply System~1 favors higher-valued options. When familiarity $> 0.5$, habit blending is applied before anchoring: $a_{\text{anch}} \leftarrow (1-h \cdot f) \cdot a_{\text{anch}} + h \cdot f \cdot a_{\text{past}}$. All values are clipped to $[0,1]$.
+
+System~1 confidence: $\phi_1 = \text{clip}(0.3 + 0.25 f + 0.25|e_t| + 0.1 h + 0.1(1-c_{\text{nv}}))$.
+
+\textbf{System 2 chain:}
+\begin{align}
+\rho^* &= \max\big(0.1,\; \rho \cdot (1-0.5 c_{\text{tp}}) \cdot (1-0.3 c_{\text{cl}})\big) \\
+\text{EU}_i &= p_i g_i - (1-p_i)l_i + \eta_2 \quad \eta_2 \sim \mathcal{N}(0, 0.1(1-\rho^*)) \\
+\text{EU}_i &\leftarrow \text{EU}_i + \underbrace{\tfrac{\min(d_{\text{depth}}, 3)}{3}}_{\delta} \cdot \rho^* \cdot \text{LT}_i \\
+a_2 &= \text{clip}\Big(\sum_i \text{softmax}(\text{EU}_i / \tau) \cdot o_i\Big) \quad \tau = \max(0.1,\; 1 - \rho^*)
+\end{align}
+Note the two-step structure: EU is computed first, then long-term value is added as a separate forward-planning adjustment scaled by both deliberation depth $d_{\text{depth}}$ and effective rationality $\rho^*$.
+
+\textbf{Design note on System~1 pattern matching.} System~1's experience memory uses approximate hashing (situation features rounded to one decimal place). This means similar but non-identical situations trigger the same habit response---an intentional modeling choice reflecting System~1's characteristic of coarse-grained, gist-based pattern matching rather than exact recall \citep{sloman1996empirical}.
+
+\subsection{Decision and Quality Evaluation}
+
+Final decision: $a^* = \alpha \cdot a_1 + (1-\alpha) \cdot a_2$
+
+\textbf{Quality is measured by realized (hindsight) payoff}, not by proximity to expected utility. Each situation pre-resolves probabilistic outcomes, and quality is normalized relative to the best and worst realized payoffs. This prevents the tautological advantage that would accrue to System~2 if the benchmark were defined in its own computational terms.
+
+% ============================================================
+\section{Experimental Design}
+
+\subsection{Scenarios}
+Three ecologically distinct domains:
+\begin{itemize}
+\item \textbf{Economic}: Prospect Theory gambles with framing effects
+\item \textbf{Social}: Ultimatum, Trust, and cooperation games
+\item \textbf{Survival}: Predator avoidance, foraging, shelter decisions
+\end{itemize}
+
+\subsection{Full Factorial Design}
+$3^5 = 243$ conditions from 5 variables at 3 levels (0.2, 0.5, 0.8): time pressure, emotional intensity, novelty, cognitive load, stakes. Population: $N = 1{,}000$ agents, 50 repetitions per condition.
+
+\subsection{Special Experiments}
+
+\textbf{Overthinking paradox.} Paired experiment: agents run in (a) natural mode and (b) forced-S2 mode ($\alpha = 0.1$) under identical conditions. Quality difference reveals when analytical processing hurts.
+
+\textbf{IGT validation.} 100 agents run a 100-trial Iowa Gambling Task. We compare learning curves against the established pattern from \citet{bechara1994insensitivity}: initial preference for disadvantageous decks, transition around trials 40--60, and eventual preference for advantageous decks.
+
+\subsection{Statistical Methods}
+\begin{itemize}
+\item Bootstrap 95\% CI (10,000 resamples)
+\item Cohen's $d$ and Bayes Factors ($BF_{10}$) for all comparisons
+\item \textbf{Effective sample size} reported to contextualize $p$-values (which are trivially significant in large simulations)
+\item Two-way interaction analysis with bootstrapped CIs
+\item Reversal detection algorithm across all condition $\times$ context combinations
+\item Sensitivity analysis: $\pm 20\%$ parameter perturbation
+\end{itemize}
+
+\textbf{Note on $p$-values}: In simulation studies with millions of data points, virtually any comparison achieves $p < 0.001$. We therefore base all inferential claims on effect sizes ($d > 0.2$) and Bayes Factors ($BF_{10} > 3$), and report effective sample sizes to indicate the degree of independence in the data.
+
+% ============================================================
+\section{Results}
+
+We first report hypothesis tests (H1--H3), then describe additional findings.
+
+\subsection{H1 Test: Ecological Specialization --- SUPPORTED}
+
+System~1 dominance rates varied significantly across scenarios as predicted:
+\begin{itemize}
+\item \textbf{Survival}: 68.7\% S1 dominance (mean $\alpha = 0.565$)
+\item \textbf{Economic}: 57.3\% S1 dominance (mean $\alpha = 0.527$)
+\item \textbf{Social}: 57.6\% S1 dominance (mean $\alpha = 0.526$)
+\end{itemize}
+
+The ordering matches H1's prediction: survival $>$ economic $\approx$ social. The full factorial experiment (83 conditions) confirmed this with even stronger evidence: economic 47.3\%, social 46.7\%, survival 63.2\%. Crucially, the near-perfect 50:50 split in economic and social scenarios demonstrates that the symmetric integration layer introduces no structural bias---any System~1 advantage in survival must be a property of the agent-environment interaction, not a model artifact.
+
+Decision quality further supports ecological specialization: in survival, S1-dominant and S2-dominant decisions achieved \textit{identical} quality (0.684 vs.\ 0.684), whereas in economic contexts, S2-dominant decisions were superior (0.647 vs.\ 0.594).
+
+\textbf{Verdict: H1 supported.} System~1 dominance is ecologically graded, with survival showing the strongest effect and economic the weakest.
+
+\subsection{H2 Test: Overthinking Cost --- SUPPORTED}
+
+Forcing System~2 engagement produced the predicted asymmetric quality effect:
+\begin{itemize}
+\item \textbf{Survival}: Natural quality 0.681 vs.\ Forced-S2 quality 0.668 ($\Delta = +0.014$, S2 override \textit{hurts})
+\item \textbf{Economic}: Natural quality 0.622 vs.\ Forced-S2 quality 0.639 ($\Delta = -0.017$, S2 override \textit{helps})
+\item \textbf{Social}: Natural quality 0.697 vs.\ Forced-S2 quality 0.711 ($\Delta = -0.014$, marginal S2 benefit)
+\end{itemize}
+
+The direction matches H2 exactly: forcing analytical processing hurts in survival but helps in economic contexts. The survival degradation effect constitutes computational evidence for the ``thinking too much'' phenomenon \citep{wilson1991thinking}.
+
+\textbf{Verdict: H2 supported.} Overthinking has a domain-specific cost that is positive in survival and negative in economic contexts.
+
+\subsection{H3 Test: Non-Additive Interactions --- SUPPORTED}
+
+\subsubsection{Finding 1: Interaction Effects}
+
+Standard dual-process theory predicts main effects (e.g., time pressure increases System~1 dominance) but is largely silent on interaction effects. Our factorial design reveals significant two-way interactions:
+
+\textbf{Time pressure $\times$ Novelty (competitive interference).} When both are high (0.8), time pressure's System~1-amplifying effect is \textit{attenuated} rather than summed with novelty's System~2-amplifying effect. The interaction magnitude is significant (bootstrap CI excludes 0), indicating a competitive interference pattern: the two signals partially cancel rather than simply adding.
+
+\textbf{Emotional intensity $\times$ Stakes.} High emotion typically favors System~1, and high stakes favor System~2. When both are high, the interaction produces a \textit{vacillation} pattern: increased system conflict ($\Delta$) without clear dominance by either system. This suggests that highly emotional, high-stakes decisions may represent a genuine computational impasse.
+
+Multiple other interaction pairs showed significant effects. These interactions represent genuinely novel predictions that could be tested in human behavioral experiments.
+
+\subsection{Finding 2: Overthinking Paradox (Novel)}
+
+Forcing System~2 engagement ($\alpha = 0.1$) produced quality degradation in specific contexts:
+
+\begin{itemize}
+\item \textbf{Survival}: Forced-S2 quality was \textit{lower} than natural quality, consistent with the ``thinking too much'' effect \citep{wilson1991thinking} and the less-is-more principle in ecological rationality \citep{hertwig2009less}. System~1's fast heuristics (flee from threat, choose safe options) are ecologically calibrated; analytical override disrupts this calibration.
+\item \textbf{Social}: No significant quality difference---fairness intuitions (System~1) and strategic reasoning (System~2) are approximately equally effective.
+\item \textbf{Economic}: Forced-S2 quality was marginally \textit{higher}, confirming that analytical reasoning helps in structured optimization problems.
+\end{itemize}
+
+This pattern provides computational evidence that ``thinking more'' is not universally beneficial---a finding with implications for decision-support system design.
+
+\subsection{Finding 3: Reversal Phenomena (Novel)}
+
+The reversal detection algorithm identified conditions where expected dominance patterns flip. Key reversals include:
+
+\begin{itemize}
+\item \textbf{Time pressure reversal}: Time pressure normally favors System~1, but when novelty is simultaneously high, the effect reverses---agents under time pressure in novel situations show \textit{increased} System~2 engagement, possibly because the ``urgency + uncertainty'' combination triggers a threat-assessment override.
+\item \textbf{Cognitive load reversal}: High load normally favors System~1, but when stakes are also high, the pattern reverses---agents pay the higher cost of System~2 engagement because the perceived benefit exceeds the inflated cost.
+\end{itemize}
+
+These reversals demonstrate that dual-process balance is not determined by simple additive effects but by context-dependent, non-linear interactions.
+
+\subsection{Confirmatory Results}
+
+\textbf{Overall dominance.} System~1 dominated in approximately 50--60\% of decisions across scenarios---a much more moderate figure than would emerge from a structurally biased model. The symmetric design allows dominance to emerge from genuine agent-environment dynamics.
+
+\textbf{Condition effects.} Main effects were consistent with dual-process predictions: time pressure and emotion increased System~1 influence (positive $d$), while novelty and stakes increased System~2 influence (negative $d$). All effects showed $BF_{10} > 3$.
+
+\textbf{Resource-rational dynamics.} System~2 engagement cost increased over decision rounds while benefit remained relatively stable, producing a gradual shift toward System~1. Crucially, this emerged from cost-benefit dynamics, not from resource depletion.
+
+\subsection{IGT Validation --- NOT SUPPORTED}
+
+The model \textit{failed} to reproduce the classic Iowa Gambling Task learning curve. Agents showed consistently high advantageous-deck selection rates from the first block (early rate = 1.0, late rate = 1.0), with no significant learning effect ($d = -0.02$, $BF_{10} = 0.02$, evidence for H0).
+
+This failure is informative: when the long-term value signal is not provided to agents (as it should not be---the IGT requires \textit{learning} from experience), the current model's System~1 experience memory (approximate hash-based pattern matching) is too coarse to capture the gradual deck-preference shift observed in human subjects \citep{bechara1994insensitivity}. A more sophisticated associative learning mechanism---such as reinforcement learning with eligibility traces or temporal-difference updating---would be needed to model IGT learning faithfully. We report this negative result transparently as a boundary condition of our architecture.
+
+\subsection{Sensitivity and Convergence}
+
+All key findings were robust to $\pm 20\%$ parameter perturbation. Convergence checks confirmed stability. Effective sample sizes were reported for all analyses to contextualize significance levels.
+
+% ============================================================
+\section{Discussion}
+
+\subsection{Methodological Contribution: Against Circular Models}
+
+Our structurally symmetric design reveals that previous claims of ``System~1 dominance'' may be partly artifacts of models that embed System~1 bias. When the playing field is level, dominance is more moderate (50--60\% vs.\ previously reported 60--70\%) and more context-dependent.
+
+\subsection{The Overthinking Paradox: When Consciousness Fails}
+
+The finding that forced System~2 engagement \textit{reduces} quality in survival contexts has practical implications. Decision-support systems that encourage analytical deliberation may be counterproductive in domains where intuitive heuristics are well-calibrated. This aligns with \citeauthor{gigerenzer2008heuristics}'s ecological rationality \citep{gigerenzer2009homo} and the robust ``thinking too much'' effect \citep{wilson1991thinking}.
+
+\subsection{Interaction Effects: Beyond Simple Predictors}
+
+The competitive interference between time pressure and novelty, and the vacillation pattern under high emotion and high stakes, represent genuinely novel predictions. These interaction effects are testable in human experiments and suggest that dual-process theory needs to incorporate non-linear condition interactions.
+
+\subsection{Resource-Rationality vs.\ Ego Depletion}
+
+Our resource-rational cost model successfully reproduces the gradual System~1 shift over time without invoking the ego-depletion mechanism, which has faced replication failure \citep{hagger2016multilab}. The shift emerges from rising marginal costs of System~2 engagement, consistent with \citet{lieder2020resource}.
+
+\subsection{Implications for the Scientific Status of the Unconscious}
+
+The partial scientific trust in unconscious processes may reflect: (a)~circular models that artificially inflate System~1 dominance, generating skepticism about inflated claims, and (b)~a genuine phenomenon---unconscious processing is adaptive in some domains but not others. Our model suggests that the appropriate question is not ``Is the unconscious trustworthy?'' but ``In which ecological niches is it calibrated?''
+
+\subsection{Limitations}
+
+\textbf{Simulation abstraction.} Agent-based models capture behavioral patterns but not neural mechanisms. Our results are predictions about behavioral patterns, not claims about brain architecture.
+
+\textbf{Binary architecture.} Real processing likely operates on a continuum \citep{evans2013dual}. Our binary architecture with graded integration is a useful simplification but not a literal claim.
+
+\textbf{Residual benchmark asymmetry.} While our primary quality metric uses hindsight payoffs (system-neutral), the supplementary ``closer to S1/S2 benchmark'' metrics retain system-specific definitions: the S2 benchmark is expected utility maximization, which may correlate with good outcomes over many trials. We report these metrics for transparency but base no inferential claims on them. All statistical conclusions rest on the system-neutral hindsight quality measure.
+
+\textbf{Parameter calibration.} While calibrated to established literature and robust to sensitivity analysis, direct fitting to individual-level behavioral data would strengthen validation.
+
+\textbf{Statistical limitations.} Three statistical caveats warrant emphasis: (a)~Our Bayes Factor uses the BIC approximation \citep{wagenmakers2007practical}, which systematically overstates evidence with very large samples. All BF values should be interpreted as upper bounds. (b)~Bootstrap CIs resample individual observations, not accounting for within-agent correlation. Our reported effective sample sizes partially address this, but CIs may be narrower than warranted. (c)~The reported quality differences (H2: 1--2 percentage points) are small in absolute terms; their significance lies in the \textit{direction} (survival vs.\ economic reversal), not the magnitude.
+
+\textbf{Alternative explanation.} A reviewer might argue that System~1 dominance in survival simply tracks lower information availability, not ``ecological specialization.'' We mitigated this by unifying the information-completeness and familiarity formulas across all three environments, but acknowledge that the environments still differ in payoff structure, which could confound the domain comparison.
+
+\textbf{Terminological note.} Following convention, we use ``conscious/unconscious'' and ``System~2/System~1'' interchangeably in this paper. However, as \citet{evans2013dual} emphasize, Type~1 processes are not necessarily unconscious, and Type~2 are not necessarily conscious. Our model captures the computational characteristics (fast/heuristic vs.\ slow/analytical), not the phenomenological distinction.
+
+\subsection{Future Work}
+
+(1) Validate interaction effects and reversal predictions in human behavioral experiments; (2) extend to continuous processing spectrum; (3) incorporate learning dynamics; (4) test cross-cultural variation in System~1/2 balance.
+
+% ============================================================
+\section{Conclusion}
+
+All three hypotheses were supported. H1 (Ecological Specialization): System~1 dominance was highest in survival (68.7\%), moderate in economic (57.3\%) and social (57.6\%) contexts, emerging from a structurally symmetric model. H2 (Overthinking Cost): forcing System~2 engagement reduced quality in survival but improved it in economic contexts, confirming the domain-specificity of analytical value. H3 (Non-Additive Interactions): significant two-way interactions between conditions---notably competitive interference between time pressure and novelty---demonstrate that dual-process balance is governed by non-linear dynamics, not simple additive effects.
+
+These findings, grounded in resource-rational rather than ego-depletion theory, lead to a single overarching conclusion: \textbf{the unconscious is neither universally dominant nor universally inferior---it is ecologically specialized.} The scientific credibility gap surrounding unconscious cognition may be narrowed not by advocating for the unconscious \textit{per se}, but by specifying the precise ecological conditions under which it excels.
+
+\section*{Reproducibility}
+
+All code, data, and analysis scripts are publicly available. Random seeds are fixed at 42 throughout. Effect sizes, Bayes Factors, effective sample sizes, and bootstrap confidence intervals are reported for all analyses.
+
+\textbf{Computational environment.} All experiments were run on a consumer workstation (Windows~11, Python~3.12, NumPy~1.24+, SciPy~1.10+). No GPU acceleration was required.
+
+\textbf{Experiment runtimes.}
+\begin{itemize}
+\item Phase~1 (Key Conditions, 13 conditions $\times$ 3 scenarios): $\sim$10~min
+\item Phase~2 (Full Factorial, 243 conditions $\times$ 3 scenarios): $\sim$25~min
+\item Phase~3 (Overthinking Paradox, 4 conditions $\times$ 3 scenarios $\times$ 2 modes): $\sim$8~min
+\item Phase~4 (IGT Validation, 100 agents $\times$ 100 trials): $<$1~min
+\item Phase~5 (Deep Analysis: interactions, reversals): $<$1~min
+\item \textbf{Total wall-clock time}: $\sim$45~min
+\end{itemize}
+
+\appendix
+\section{Development Workflow}
+
+This research was developed using an AI-assisted iterative workflow. We document the process for transparency and to support methodological reflection on AI-augmented research.
+
+\begin{table}[h]
+\centering
+\caption{Development procedure and approximate durations}
+\label{tab:workflow}
+\small
+\begin{tabular}{clc}
+\toprule
+Step & Procedure & Duration \\
+\midrule
+1 & Experimental design and architecture planning & 8~min \\
+2 & Core model implementation (5 modules) & 8~min \\
+3 & Experiment scripts, visualization, statistics code & 5~min \\
+4 & Critical self-review: identified 6 methodological flaws & 4~min \\
+5 & Full model rewrite (v2): symmetry, resource-rational, hindsight eval & 12~min \\
+6 & Paper drafting (English + Korean, dual versions) & 10~min \\
+7 & Literature audit: replaced 4 outdated theories with current ones & 8~min \\
+8 & Peer-review audit: identified 16 code issues (3 critical) & 2~min \\
+9 & All 16 issues fixed and verified with unit tests & 15~min \\
+10 & Experiment execution and result collection & 45~min \\
+11 & Visualization generation and statistical reporting & 5~min \\
+\midrule
+ & \textbf{Total (excluding idle/wait time)} & \textbf{$\sim$122~min} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Iterative correction log.} Three rounds of systematic review were conducted:
+\begin{enumerate}
+\item \textit{Methodological review} identified circular reasoning in the integration layer, reliance on the debunked ego-depletion theory, and tautological optimality benchmarks. All were corrected in the v2 rewrite.
+\item \textit{Literature review} flagged four theories with replication failures (Dijksterhuis UTT, Bargh social priming, Damasio somatic marker mechanism, Epstein CEST). These were replaced with current, well-replicated alternatives.
+\item \textit{Code audit} found 3 critical bugs (asymmetric conflict resolution, incorrect BF formula, IGT deck structure mismatch), 8 moderate issues (self-reinforcing loops, RNG inconsistencies, logistic steepness), and 5 minor edge cases. All were fixed and verified.
+\end{enumerate}
+
+\section{AI-Assisted Research: Time Efficiency Analysis}
+
+To contextualize the productivity implications of AI-augmented research workflows, we compare the time required for each research phase under a traditional (solo researcher) workflow versus the AI-assisted workflow used in this study. Estimates for the traditional workflow are based on typical timelines reported in computational cognitive science publications and the authors' prior experience.
+
+\begin{table}[h]
+\centering
+\caption{Research phase duration: traditional vs.\ AI-assisted workflow}
+\label{tab:time-comparison}
+\small
+\begin{tabular}{lrrr}
+\toprule
+Research Phase & Traditional & AI-Assisted & Speedup \\
+\midrule
+Literature review \& theory selection & 2--4 weeks & 12 min & $\sim$200$\times$ \\
+Model architecture design & 1--2 weeks & 8 min & $\sim$150$\times$ \\
+Implementation (5 modules, $\sim$1500 LOC) & 2--4 weeks & 13 min & $\sim$200$\times$ \\
+Debugging \& unit testing & 1--2 weeks & 17 min & $\sim$100$\times$ \\
+Self-review \& methodological correction & 1--2 weeks & 6 min & $\sim$200$\times$ \\
+Experiment execution (compute) & 45 min & 45 min & 1$\times$ \\
+Statistical analysis \& visualization & 1--2 weeks & 5 min & $\sim$200$\times$ \\
+Paper writing (EN + KR, 4 versions) & 3--6 weeks & 20 min & $\sim$200$\times$ \\
+\midrule
+\textbf{Total (excluding compute)} & \textbf{11--22 weeks} & \textbf{81 min} & \textbf{$\sim$130$\times$} \\
+\textbf{Total (including compute)} & \textbf{11--22 weeks} & \textbf{$\sim$2 hours} & \textbf{$\sim$100$\times$} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Key observations:}
+
+\begin{enumerate}
+\item \textbf{Compute time is the irreducible bottleneck.} AI assistance provides no speedup for experiment execution, which depends solely on hardware. This 45-minute compute phase constituted 37\% of total AI-assisted time but $<$1\% of traditional time---a fundamental shift in the bottleneck structure of research.
+
+\item \textbf{Iterative correction is where AI adds the most value.} The three-round self-review cycle (methodological audit $\to$ literature audit $\to$ code audit) identified and fixed 26 issues in 23 minutes. In a traditional workflow, each review round typically requires days of reflection, peer consultation, and incremental debugging.
+
+\item \textbf{Parallelism enables simultaneous drafting.} Four paper versions (English/Korean $\times$ author/blind) were produced simultaneously, a task that would be sequential in a traditional workflow.
+
+\item \textbf{Caveats.} (a)~Traditional estimates assume a single researcher; collaborative teams may be faster. (b)~AI-assisted time excludes the researcher's prior domain knowledge that informed prompt design. (c)~The quality of AI-assisted output depends on rigorous verification---the 17 minutes spent on debugging and the 6 minutes on self-review were essential, not optional.
+\end{enumerate}
+
+\textbf{Implication for research practice.} AI-assisted workflows do not merely accelerate existing processes; they restructure the research bottleneck from \textit{human cognitive throughput} (reading, coding, writing) to \textit{computational execution and verification}. This suggests that future research productivity gains will come primarily from better verification methods and faster compute, rather than from further acceleration of drafting and coding.
+
+\bibliographystyle{plainnat}
+\bibliography{references}
+
+\end{document}

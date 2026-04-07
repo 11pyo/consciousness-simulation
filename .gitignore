@@ -1,0 +1,33 @@
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.egg-info/
+dist/
+build/
+.eggs/
+
+# Virtual environments
+venv/
+.venv/
+env/
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Large result CSV files (too big for GitHub)
+results/**/*.csv
+
+# Keep JSON analysis files
+!results/**/*.json
+
+# Temporary files
+*.tmp
+*.log
